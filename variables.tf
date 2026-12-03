@@ -122,6 +122,70 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_server_configurations : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        alltrue([for x in v.vpn_authentication_types : contains(["AAD", "Certificate", "Radius"], x)])
+      )
+    ])
+    error_message = "must be one of: AAD, Certificate, Radius"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["DHGroup1", "DHGroup14", "DHGroup2", "DHGroup24", "DHGroup2048", "ECP384", "ECP256", "None"], v.ipsec_policy.dh_group))
+      )
+    ])
+    error_message = "must be one of: DHGroup1, DHGroup14, DHGroup2, DHGroup24, DHGroup2048, ECP384, ECP256, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES128", "GCMAES256"], v.ipsec_policy.ike_encryption))
+      )
+    ])
+    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES128, GCMAES256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA384", "SHA256"], v.ipsec_policy.ike_integrity))
+      )
+    ])
+    error_message = "must be one of: GCMAES128, GCMAES256, MD5, SHA1, SHA384, SHA256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["AES192", "AES128", "AES256", "DES", "DES3", "GCMAES192", "GCMAES128", "GCMAES256", "None"], v.ipsec_policy.ipsec_encryption))
+      )
+    ])
+    error_message = "must be one of: AES192, AES128, AES256, DES, DES3, GCMAES192, GCMAES128, GCMAES256, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["GCMAES192", "GCMAES128", "GCMAES256", "MD5", "SHA1", "SHA256"], v.ipsec_policy.ipsec_integrity))
+      )
+    ])
+    error_message = "must be one of: GCMAES192, GCMAES128, GCMAES256, MD5, SHA1, SHA256"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
+        v.ipsec_policy == null || (contains(["ECP384", "ECP256", "None", "PFSMM", "PFS1", "PFS14", "PFS2", "PFS24", "PFS2048"], v.ipsec_policy.pfs_group))
+      )
+    ])
+    error_message = "must be one of: ECP384, ECP256, None, PFSMM, PFS1, PFS14, PFS2, PFS24, PFS2048"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
         v.radius == null || (v.radius.server == null || alltrue([for item in v.radius.server : (length(item.address) > 0)]))
       )
     ])
@@ -146,11 +210,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_server_configurations : (
+        v.vpn_protocols == null || (alltrue([for x in v.vpn_protocols : contains(["IkeV2", "OpenVPN"], x)]))
+      )
+    ])
+    error_message = "must be one of: IkeV2, OpenVPN"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configurations : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 13 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
